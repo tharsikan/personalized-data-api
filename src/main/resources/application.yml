@@ -1,0 +1,44 @@
+spring:
+  application:
+    name: personalized-data-api
+
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/personalized_data}
+    username: ${DB_USER:app}
+    password: ${DB_PASSWORD:app}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      # Sized for a read-heavy, low-latency service. Tune against real load test
+      # numbers (see README "Performance considerations") rather than trusting these blindly.
+      maximum-pool-size: ${DB_POOL_SIZE:20}
+      minimum-idle: 5
+      connection-timeout: 3000
+      validation-timeout: 1000
+      pool-name: personalized-data-hikari
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+
+  jackson:
+    default-property-inclusion: non_null
+
+server:
+  port: ${SERVER_PORT:8080}
+  # Slightly faster shutdown behavior; tune per infra (k8s preStop hooks etc.)
+  shutdown: graceful
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when-authorized
+
+logging:
+  level:
+    root: INFO
+    com.client.personalizeddata: INFO

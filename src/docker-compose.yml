@@ -1,0 +1,35 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: personalized-data-postgres
+    environment:
+      POSTGRES_DB: personalized_data
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d personalized_data"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build:
+      context: ..
+      dockerfile: src/Dockerfile
+    container_name: personalized-data-api
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/personalized_data
+      DB_USER: app
+      DB_PASSWORD: app
+    ports:
+      - "8080:8080"
+
+volumes:
+  pgdata:
